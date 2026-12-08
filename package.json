@@ -23,9 +23,9 @@
   "scripts": {
     "start": "node server.js",
     "predev": "node scripts/build-nutrition-index.js",
-    "dev": "react-scripts start",
+    "dev": "node --max-old-space-size=8192 node_modules/react-scripts/scripts/start.js",
     "prebuild": "node scripts/build-nutrition-index.js",
-    "build": "react-scripts build",
+    "build": "node --max-old-space-size=8192 node_modules/react-scripts/scripts/build.js",
     "pretest": "node scripts/build-nutrition-index.js",
     "test": "react-scripts test",
     "postinstall": "pip install -r requirements.txt || true"
