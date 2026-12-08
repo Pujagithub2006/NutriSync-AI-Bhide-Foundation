@@ -51,7 +51,8 @@ export default function App() {
 
   useEffect(() => {
     if (!auth) {
-      setAuthState("firebase-config-error");
+      // No Firebase config — allow local demo mode (data stays in browser).
+      setAuthState("login");
       return undefined;
     }
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -82,7 +83,9 @@ export default function App() {
   }
 
   async function handleLogout() {
-    await signOut(auth);
+    if (auth) {
+      try { await signOut(auth); } catch {}
+    }
     storage.clearUser();
     setUser(null);
     setAuthState("login");

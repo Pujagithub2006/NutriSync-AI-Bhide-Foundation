@@ -8,6 +8,19 @@ import {
 } from "firebase/auth";
 
 export default function LoginScreen({ onLogin }) {
+  const firebaseReady = !!auth;
+
+  function handleDemoLogin() {
+    const uid = `local-${Date.now().toString(36)}`;
+    const user = { uid, email: "demo@local", name: "Demo User" };
+    const cachedUser = storage.getUser();
+    if (cachedUser?.uid && cachedUser.uid !== user.uid) {
+      storage.clearUser();
+    }
+    storage.setUser(user);
+    onLogin(user, true); // needs onboarding
+  }
+
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -239,6 +252,23 @@ export default function LoginScreen({ onLogin }) {
             ? "Don't have an account? Sign up"
             : "Already have an account? Sign in"}
         </button>
+
+        {!firebaseReady && (
+          <>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0" }}>
+              <div style={{ flex: 1, height: 1, background: "var(--border)" }} />
+              <span style={{ fontSize: 10, color: "var(--text-faint)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>or</span>
+              <div style={{ flex: 1, height: 1, background: "var(--border)" }} />
+            </div>
+            <button className="btn-outline" onClick={handleDemoLogin}>
+              Continue in demo mode (local only)
+            </button>
+            <div style={{ fontSize: 11, color: "var(--text-faint)", textAlign: "center", marginTop: 8, lineHeight: 1.5 }}>
+              No Firebase configured — your data stays in this browser.
+              Add REACT_APP_FIREBASE_* vars to .env for cloud sync.
+            </div>
+          </>
+        )}
       </div>
 
       <div
@@ -249,7 +279,7 @@ export default function LoginScreen({ onLogin }) {
           marginTop: 20,
         }}
       >
-        Secured by Firebase Authentication
+        {firebaseReady ? "Secured by Firebase Authentication" : "Local demo mode"}
       </div>
     </div>
   );

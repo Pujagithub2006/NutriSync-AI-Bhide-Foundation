@@ -138,7 +138,14 @@ export const storage = {
     localStorage.removeItem("ns_profile");
     localStorage.removeItem("ns_session_token");
     Object.keys(localStorage)
-      .filter((key) => key.startsWith("ns_diary_"))
+      .filter(
+        (key) =>
+          key.startsWith("ns_diary_") ||
+          key.startsWith("ns_events_") ||
+          key.startsWith("ns_goals_") ||
+          key.startsWith("ns_assessment_") ||
+          key.startsWith("ns_setting_"),
+      )
       .forEach((key) => localStorage.removeItem(key));
   },
 };
