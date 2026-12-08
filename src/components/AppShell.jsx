@@ -1,130 +1,139 @@
 // ─── AppShell.jsx ────────────────────────────────────────────
-// Responsive navigation: collapsible sidebar on desktop,
-// top bar + bottom nav on mobile.
-import {
-  Home,
-  User,
-  ClipboardList,
-  CalendarClock,
-  Waves,
-  UtensilsCrossed,
-  Lightbulb,
-  Target,
-  FileText,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
-  Moon,
-} from "lucide-react";
+// Top navigation bar (desktop + mobile) with a compact bottom dock
+// on small screens. No sidebar.
 import { useState } from "react";
+import {
+  Home, User, ClipboardList, CalendarClock, Waves, UtensilsCrossed,
+  Lightbulb, Target, FileText, Settings, Moon, Menu, X,
+} from "lucide-react";
 
 export const NAV_ITEMS = [
   { key: "home", label: "Home", icon: Home },
-  { key: "profile", label: "My Profile", icon: User },
-  { key: "assessments", label: "Assessments", icon: ClipboardList },
-  { key: "track", label: "Daily Tracking", icon: CalendarClock },
-  { key: "rhythm", label: "My Rhythm", icon: Waves },
+  { key: "track", label: "Track", icon: CalendarClock },
+  { key: "rhythm", label: "Rhythm", icon: Waves },
   { key: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
+  { key: "assessments", label: "Assess", icon: ClipboardList },
   { key: "insights", label: "Insights", icon: Lightbulb },
-  { key: "goals", label: "Goals & Reminders", icon: Target },
+  { key: "goals", label: "Goals", icon: Target },
   { key: "reports", label: "Reports", icon: FileText },
+  { key: "profile", label: "Profile", icon: User },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export const TAB_TITLES = Object.fromEntries(
-  NAV_ITEMS.map((n) => [n.key, n.label]),
-);
+export const TAB_TITLES = Object.fromEntries(NAV_ITEMS.map((n) => [n.key, n.label]));
 
 export default function AppShell({ tab, onNavigate, children, user }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const title = TAB_TITLES[tab] || "Circadian Health";
+
+  const navBtn = (item, compact = false) => {
+    const Icon = item.icon;
+    const active = tab === item.key;
+    return (
+      <button
+        key={item.key}
+        className={compact ? "bottom-nav-item" : "topnav-item"}
+        data-active={active || undefined}
+        onClick={() => { onNavigate(item.key); setMenuOpen(false); }}
+        title={item.label}
+      >
+        <Icon size={compact ? 20 : 17} strokeWidth={2.2} />
+        <span>{item.label}</span>
+      </button>
+    );
+  };
 
   return (
     <div className="app">
-      {/* Desktop sidebar */}
-      <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <Moon size={18} strokeWidth={2.4} />
-          </div>
-          <span className="brand-text">Circadian Health</span>
-        </div>
-        <nav style={{ flex: 1 }}>
-          {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              className={`nav-item ${tab === key ? "active" : ""}`}
-              onClick={() => onNavigate(key)}
-              title={collapsed ? label : undefined}
-            >
-              <Icon size={19} strokeWidth={2.2} />
-              <span className="nav-label">{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <button
-            className="nav-item"
-            onClick={() => setCollapsed((c) => !c)}
-            style={{ width: "100%" }}
-          >
-            {collapsed ? (
-              <ChevronRight size={18} />
-            ) : (
-              <>
-                <ChevronLeft size={18} />
-                <span className="nav-label">Collapse</span>
-              </>
-            )}
-          </button>
-          {user?.email && !collapsed && (
-            <div
-              style={{
-                padding: "8px 12px 4px",
-                fontSize: 11,
-                color: "var(--text-faint)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {user.email}
-            </div>
-          )}
-        </div>
-      </aside>
+      {/* Top navigation */}
+      <header className="topnav">
+        <button className="topnav-brand" onClick={() => onNavigate("home")}>
+          <span className="topnav-mark"><Moon size={17} strokeWidth={2.4} /></span>
+          <span className="topnav-name">Circadian<span>Health</span></span>
+        </button>
 
-      {/* Main column */}
-      <div className="app-main">
-        <div className="mobile-topbar">
-          <div className="brand-mark" style={{ width: 30, height: 30, borderRadius: 9 }}>
-            <Moon size={15} strokeWidth={2.4} />
-          </div>
-          <span className="title">{title}</span>
-        </div>
-        <div style={{ flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-          {children}
-        </div>
-        {/* Mobile bottom nav — primary 5 + "More" is overkill; show all 10 in scrollable row */}
-        <nav className="bottom-nav">
-          <div
-            className="bottom-nav-inner"
-            style={{ overflowX: "auto", scrollbarWidth: "none" }}
-          >
-            {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                className={`bottom-nav-item ${tab === key ? "active" : ""}`}
-                onClick={() => onNavigate(key)}
-                style={{ minWidth: 64, flex: "0 0 auto" }}
-              >
-                <Icon size={19} strokeWidth={2.2} />
-                <span>{label.split(" ")[0]}</span>
-              </button>
-            ))}
-          </div>
+        <nav className="topnav-links">
+          {NAV_ITEMS.slice(0, 7).map((i) => navBtn(i))}
         </nav>
+
+        <div className="topnav-right">
+          <div className="topnav-more-wrap">
+            <button
+              className={`topnav-item ${["profile", "settings"].includes(tab) ? "active" : ""}`}
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+              <span>More</span>
+            </button>
+            {menuOpen && (
+              <div className="topnav-dropdown">
+                {NAV_ITEMS.slice(7).map((i) => navBtn(i))}
+                {user?.email && (
+                  <div className="topnav-email">{user.email}</div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Page title bar (mobile) */}
+      <div className="mobile-titlebar">
+        <span className="mobile-titlebar-mark"><Moon size={15} strokeWidth={2.4} /></span>
+        <span className="mobile-titlebar-title">{title}</span>
       </div>
+
+      <main className="app-content">
+        {children}
+      </main>
+
+      {/* Mobile bottom dock */}
+      <nav className="bottom-nav">
+        <div className="bottom-nav-inner">
+          {NAV_ITEMS.slice(0, 5).map((i) => navBtn(i, true))}
+          <button
+            className={`bottom-nav-item ${["assessments","insights","goals","reports","profile","settings"].includes(tab) ? "active" : ""}`}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={20} strokeWidth={2.2} />
+            <span>More</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile "more" sheet */}
+      {menuOpen && (
+        <div className="modal-backdrop" onClick={() => setMenuOpen(false)}>
+          <div className="modal-sheet" style={{ maxHeight: "60svh" }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 17, marginBottom: 14 }}>Menu</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              {NAV_ITEMS.map((i) => {
+                const Icon = i.icon;
+                const active = tab === i.key;
+                return (
+                  <button
+                    key={i.key}
+                    className="assess-option"
+                    style={{
+                      display: "flex", alignItems: "center", gap: 10,
+                      borderColor: active ? "var(--accent)" : "var(--border-strong)",
+                      background: active ? "rgba(37,99,235,0.07)" : "var(--surface)",
+                      color: active ? "var(--primary)" : "var(--text)",
+                      fontWeight: active ? 700 : 500,
+                    }}
+                    onClick={() => { onNavigate(i.key); setMenuOpen(false); }}
+                  >
+                    <Icon size={18} /> {i.label}
+                  </button>
+                );
+              })}
+            </div>
+            {user?.email && (
+              <div style={{ marginTop: 14, fontSize: 12, color: "var(--text-faint)", textAlign: "center" }}>{user.email}</div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

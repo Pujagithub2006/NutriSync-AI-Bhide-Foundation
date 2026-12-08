@@ -35,11 +35,11 @@ const ASSESSMENTS = [
   {
     key: "prakriti",
     title: "Prakriti Profile",
-    desc: "103 questions (78 Yes/No + your circadian answers) exploring Vata, Pitta and Kapha tendencies — traditional self-assessment.",
+    desc: "103 questions exploring Vata, Pitta and Kapha tendencies — answer Yes/No in quick batches.",
     icon: Leaf,
     color: "var(--green)",
     count: 103,
-    minutes: "~20 min",
+    minutes: "~8 min",
   },
 ];
 
@@ -367,6 +367,87 @@ export function PrakritiRunner({ uid, saved, onExit, onComplete }) {
   }
 
   const isLast = sectionIdx === sections.length - 1 && qIdx === section.questions.length - 1;
+  const isCircadianSection = section.key === "circadian";
+  const sectionAnswered = section.questions.filter((q) => answers[q.id] != null && answers[q.id] !== "").length;
+  const allSectionAnswered = sectionAnswered === section.questions.length;
+
+  function goNextSection() {
+    if (sectionIdx < sections.length - 1) {
+      setSectionIdx(sectionIdx + 1);
+      setQIdx(0);
+      window.scrollTo({ top: 0 });
+    } else {
+      finish(answers);
+    }
+  }
+
+  // ── Bulk Yes/No grid for dosha sections ──────────────────
+  if (!isCircadianSection) {
+    return (
+      <div className="screen">
+        <div style={{ padding: "20px 24px 0", position: "sticky", top: 0, background: "var(--bg)", zIndex: 10 }}>
+          <button className="btn-ghost" style={{ padding: "6px 12px", fontSize: 12, marginBottom: 10 }} onClick={onExit}>
+            <ChevronLeft size={14} style={{ display: "inline", verticalAlign: -2 }} /> Exit (progress saved)
+          </button>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-muted)", marginBottom: 4 }}>
+            Section {sectionIdx + 1} of {sections.length} · {section.label}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontWeight: 700, color: "var(--text-muted)", marginBottom: 6 }}>
+            <span>Prakriti Profile</span>
+            <span>{answeredCount} / {totalQuestions} answered</span>
+          </div>
+          <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
+          <div className="chip-row" style={{ marginTop: 10 }}>
+            {sections.map((s, i) => (
+              <span key={s.key} className={`badge ${i === sectionIdx ? "badge-blue" : "badge-grey"}`} style={{ fontSize: 10 }}>
+                {i + 1}. {s.key === "circadian" ? "Circadian" : s.key[0].toUpperCase() + s.key.slice(1)}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ padding: "16px 20px 110px" }}>
+          <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>
+            Answer <strong>Yes</strong> or <strong>No</strong> for each statement — tap quickly, you can change answers anytime.
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {section.questions.map((q, i) => (
+              <div key={q.id} className="card" style={{ padding: "12px 14px" }}>
+                <div style={{ fontSize: 12, color: "var(--text-faint)", fontWeight: 700, marginBottom: 6 }}>{i + 1}.</div>
+                <div style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.5, marginBottom: 10 }}>{q.text}</div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  {["Yes", "No"].map((opt) => (
+                    <button
+                      key={opt}
+                      className={`assess-option ${answers[q.id] === opt ? "selected" : ""}`}
+                      style={{ flex: 1, textAlign: "center", padding: "8px 10px", fontSize: 13 }}
+                      onClick={() => {
+                        const next = { ...answers, [q.id]: opt };
+                        setAnswers(next);
+                        persistSoon(next);
+                      }}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ position: "sticky", bottom: 0, padding: "12px 20px", background: "linear-gradient(180deg, transparent, var(--bg) 30%)" }}>
+          <button
+            className="btn-primary"
+            disabled={!allSectionAnswered || saving}
+            onClick={goNextSection}
+          >
+            {saving ? "Saving…" : isLast ? "See results" : `Continue — ${section.questions.length - sectionAnswered} unanswered`}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="screen">

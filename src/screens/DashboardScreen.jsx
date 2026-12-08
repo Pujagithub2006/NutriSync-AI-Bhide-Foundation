@@ -5,7 +5,7 @@ import {
   Plus, Camera, Mic, Droplets, BedDouble, Dumbbell,
   Pill, Sun, Smile, ChevronRight, Sparkles,
 } from "lucide-react";
-import { useDayEvents, useRangeEvents, useAnalytics, useProfile, todayKey } from "../hooks/useCircadianData";
+import { useDayEvents, useRangeEvents, useAnalytics, useProfile, useAssessments, todayKey } from "../hooks/useCircadianData";
 import { dailySummary, timeOfDay, minutesOfDay } from "../utils/circadianAnalytics";
 import Feedogram from "../components/Feedogram";
 import EventForm from "../components/EventForm";
@@ -56,6 +56,7 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
 
   const analytics = useAnalytics(rangeEvents, profile);
   const topInsights = analytics.insights.slice(0, 3);
+  const assessments = useAssessments(uid, refreshToken);
 
   async function handleSave(input) {
     await eventStore.add(uid, input);
@@ -80,12 +81,27 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
 
   return (
     <div className="screen">
-      <div style={{ padding: "24px 24px 0" }}>
-        <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600 }}>
+      <div style={{
+        margin: "16px 20px 0",
+        padding: "22px 22px 20px",
+        borderRadius: 20,
+        background: "linear-gradient(120deg, var(--primary-dark) 0%, var(--primary) 55%, var(--accent2) 130%)",
+        color: "#fff",
+        position: "relative",
+        overflow: "hidden",
+      }}>
+        <div style={{ position: "absolute", right: -30, top: -30, width: 140, height: 140, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }} />
+        <div style={{ position: "absolute", right: 30, bottom: -40, width: 110, height: 110, borderRadius: "50%", background: "rgba(255,255,255,0.06)" }} />
+        <div style={{ fontSize: 12, opacity: 0.75, fontWeight: 600, position: "relative" }}>
           {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
         </div>
-        <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 26, color: "var(--primary-dark)", marginTop: 2 }}>
+        <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 26, marginTop: 3, position: "relative" }}>
           {greeting}{user?.name ? `, ${user.name.split(" ")[0]}` : ""}
+        </div>
+        <div style={{ fontSize: 12, opacity: 0.8, marginTop: 5, position: "relative" }}>
+          {summary.hasData
+            ? `${summary.sleepMin ? `${fmtMin(summary.sleepMin)} sleep` : "No sleep logged"} · ${summary.mealCount} meal${summary.mealCount === 1 ? "" : "s"} · ${summary.waterMl}ml water`
+            : "Log your first event to start your rhythm."}
         </div>
       </div>
 
@@ -117,6 +133,48 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
           </div>
         ))}
       </div>
+
+      {/* Personal profile from assessments */}
+      {assessments.done && (
+        <>
+          <div className="section-title">
+            Your profile
+            <span className="section-title-action" onClick={() => onNavigate("assessments")}>Assessments →</span>
+          </div>
+          <div style={{ padding: "0 20px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+            {assessments.circadian?.chronotypeHint && (
+              <div className="card" style={{ padding: "12px 14px" }}>
+                <div className="stat-label">Circadian tendency</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3 }}>{assessments.circadian.chronotypeHint}</div>
+                {assessments.circadian.peakWindow && <div className="stat-sub">Peak focus ~{assessments.circadian.peakWindow}</div>}
+              </div>
+            )}
+            {assessments.sleep?.estimatedDurationMin != null && (
+              <div className="card" style={{ padding: "12px 14px" }}>
+                <div className="stat-label">Assessed sleep</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3 }}>{fmtMin(assessments.sleep.estimatedDurationMin)}</div>
+                <div className="stat-sub">self-reported schedule</div>
+              </div>
+            )}
+            {assessments.prakriti?.dominant && (
+              <div className="card" style={{ padding: "12px 14px" }}>
+                <div className="stat-label">Prakriti tendency</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3, textTransform: "capitalize" }}>{assessments.prakriti.dominant}</div>
+                <div className="stat-sub">V {assessments.prakriti.normalized.vata} · P {assessments.prakriti.normalized.pitta} · K {assessments.prakriti.normalized.kapha}</div>
+              </div>
+            )}
+            {(assessments.circadian?.flags?.length ?? 0) > 0 && (
+              <div className="card" style={{ padding: "12px 14px", borderLeft: "3px solid var(--amber)" }}>
+                <div className="stat-label">Lifestyle flags</div>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4, lineHeight: 1.5 }}>
+                  {assessments.circadian.flags.slice(0, 2).join(" · ")}
+                  {assessments.circadian.flags.length > 2 ? ` +${assessments.circadian.flags.length - 2} more` : ""}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Feedogram preview */}
       <div className="section-title" style={{ cursor: "pointer" }} onClick={() => onNavigate("rhythm")}>

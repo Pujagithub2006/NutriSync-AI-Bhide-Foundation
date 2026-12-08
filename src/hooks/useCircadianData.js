@@ -2,7 +2,7 @@
 // Shared hook: loads events for a day or range, plus profile,
 // and computes circadian analytics once.
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { eventStore } from "../services/events";
+import { eventStore, assessmentStore } from "../services/events";
 import { storage } from "../utils/storage";
 import {
   sleepSessions,
@@ -85,6 +85,30 @@ export function useRangeEvents(uid, { days = 30, endDateKey = todayKey(), refres
   }, [reload, refreshToken]);
 
   return { events, loading, reload, setEvents, range };
+}
+
+/** Load saved assessment results (circadian, sleep, prakriti). */
+export function useAssessments(uid, refreshToken = 0) {
+  const [assessments, setAssessments] = useState({});
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const [c, s, p] = await Promise.all([
+        assessmentStore.load(uid, "circadian"),
+        assessmentStore.load(uid, "sleep"),
+        assessmentStore.load(uid, "prakriti"),
+      ]);
+      if (!live) return;
+      setAssessments({
+        circadian: c?.result || null,
+        sleep: s?.result || null,
+        prakriti: p?.result || null,
+        done: !!(c?.result || s?.result || p?.result),
+      });
+    })();
+    return () => { live = false; };
+  }, [uid, refreshToken]);
+  return assessments;
 }
 
 /** Compute all circadian analytics for a set of events. */

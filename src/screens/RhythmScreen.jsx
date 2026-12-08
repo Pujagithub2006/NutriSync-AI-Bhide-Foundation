@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  useRangeEvents, useDayEvents, useAnalytics, useProfile,
+  useRangeEvents, useDayEvents, useAnalytics, useProfile, useAssessments,
   todayKey, shiftDateKey,
 } from "../hooks/useCircadianData";
 import {
@@ -45,6 +45,7 @@ export default function RhythmScreen({ uid, refreshToken = 0 }) {
   const { events: dayEvents } = useDayEvents(uid, dateKey, refreshToken);
   const { events: rangeEvents, loading } = useRangeEvents(uid, { days: 30, refreshToken });
   const [profile] = useProfile(uid);
+  const assessments = useAssessments(uid, refreshToken);
   const analytics = useAnalytics(rangeEvents, profile);
   const summary = useMemo(
     () => dailySummary(dayEvents, dateKey, { waterTargetMl: profile?.waterTargetMl ?? 2000 }),
@@ -69,6 +70,15 @@ export default function RhythmScreen({ uid, refreshToken = 0 }) {
           <button className="btn-ghost" style={{ padding: "6px 10px" }} onClick={() => setDateKey(shiftDateKey(dateKey, 1))} disabled={isToday}><ChevronRight size={16} /></button>
         </div>
       </div>
+
+      {assessments.circadian?.chronotypeHint && (
+        <div style={{ padding: "0 20px 10px" }}>
+          <div className="badge badge-blue" style={{ fontSize: 11 }}>
+            Assessed tendency: {assessments.circadian.chronotypeHint}
+            {assessments.circadian.peakWindow ? ` · peak focus ~${assessments.circadian.peakWindow}` : ""}
+          </div>
+        </div>
+      )}
 
       {/* Feedogram */}
       <div className="section-title">24-hour timeline</div>
