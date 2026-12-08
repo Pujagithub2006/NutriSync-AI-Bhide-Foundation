@@ -11,9 +11,9 @@ export const NAV_ITEMS = [
   { key: "home", label: "Home", icon: Home },
   { key: "track", label: "Track", icon: CalendarClock },
   { key: "rhythm", label: "Rhythm", icon: Waves },
-  { key: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
   { key: "assessments", label: "Assess", icon: ClipboardList },
   { key: "insights", label: "Insights", icon: Lightbulb },
+  { key: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
   { key: "goals", label: "Goals", icon: Target },
   { key: "reports", label: "Reports", icon: FileText },
   { key: "profile", label: "Profile", icon: User },
@@ -53,13 +53,13 @@ export default function AppShell({ tab, onNavigate, children, user }) {
         </button>
 
         <nav className="topnav-links">
-          {NAV_ITEMS.slice(0, 7).map((i) => navBtn(i))}
+          {NAV_ITEMS.slice(0, 5).map((i) => navBtn(i))}
         </nav>
 
         <div className="topnav-right">
           <div className="topnav-more-wrap">
             <button
-              className={`topnav-item ${["profile", "settings"].includes(tab) ? "active" : ""}`}
+              className={`topnav-item ${["nutrition", "goals", "reports", "profile", "settings"].includes(tab) ? "active" : ""}`}
               onClick={() => setMenuOpen((o) => !o)}
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
@@ -67,7 +67,7 @@ export default function AppShell({ tab, onNavigate, children, user }) {
             </button>
             {menuOpen && (
               <div className="topnav-dropdown">
-                {NAV_ITEMS.slice(7).map((i) => navBtn(i))}
+                {NAV_ITEMS.slice(5).map((i) => navBtn(i))}
                 {user?.email && (
                   <div className="topnav-email">{user.email}</div>
                 )}

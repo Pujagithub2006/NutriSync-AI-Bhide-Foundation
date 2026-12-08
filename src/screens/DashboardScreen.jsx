@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Plus, Camera, Mic, Droplets, BedDouble, Dumbbell,
-  Pill, Sun, Smile, ChevronRight, Sparkles,
+  Pill, Sun, Smile, ChevronRight,
 } from "lucide-react";
 import { useDayEvents, useRangeEvents, useAnalytics, useProfile, useAssessments, todayKey } from "../hooks/useCircadianData";
 import { dailySummary, timeOfDay, minutesOfDay } from "../utils/circadianAnalytics";
@@ -184,24 +184,17 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
         <Feedogram events={dayEvents} dateKey={dateKey} onEventClick={() => onNavigate("rhythm")} />
       </div>
 
-      {/* Insights */}
-      <div className="section-title">
-        <span style={{ display: "flex", alignItems: "center", gap: 6 }}><Sparkles size={13} /> Observations</span>
-        <span className="section-title-action" onClick={() => onNavigate("insights")}>All insights →</span>
-      </div>
-      <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 10 }}>
-        {topInsights.length === 0 && (
-          <div className="card" style={{ color: "var(--text-muted)", fontSize: 13 }}>
-            Log a few days of sleep, meals and activity — personalised observations will appear here.
+      {/* One insight teaser */}
+      {topInsights.length > 0 && (
+        <div style={{ padding: "14px 20px 0" }}>
+          <div className="card" style={{ borderLeft: "3px solid var(--accent)", cursor: "pointer" }} onClick={() => onNavigate("insights")}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)", flex: 1 }}>{topInsights[0].text}</div>
+              <ChevronRight size={16} color="var(--text-faint)" />
+            </div>
           </div>
-        )}
-        {topInsights.map((ins, i) => (
-          <div key={i} className="card" style={{ borderLeft: `3px solid ${ins.kind === "positive" ? "var(--green)" : "var(--accent)"}` }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)", marginBottom: 4 }}>{ins.text}</div>
-            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{ins.suggestion}</div>
-          </div>
-        ))}
-      </div>
+        </div>
+      )}
 
       {/* Assessment nudge */}
       {(!profile?.circadianAssessmentDone || !profile?.sleepAssessmentDone) && (
