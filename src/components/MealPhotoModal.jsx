@@ -48,7 +48,7 @@ export default function MealPhotoModal({ uid, onClose, onSaved }) {
       fd.append("image", await compressImage(f));
       const res = await fetch(`${API_BASE_URL}/api/scan-food`, { method: "POST", body: fd });
       const data = await res.json();
-      if (data.success && data.foodName) {
+      if (data.success && data.foodName && data.foodName !== "unknown") {
         setResult(data);
         setPhase("review");
       } else {

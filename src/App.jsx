@@ -115,8 +115,10 @@ export default function App() {
   if (authState === "login") {
     return (
       <div className="app">
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          <LoginScreen onLogin={handleLogin} />
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", justifyContent: "center" }}>
+          <div style={{ width: "100%", maxWidth: 480 }}>
+            <LoginScreen onLogin={handleLogin} />
+          </div>
         </div>
       </div>
     );
@@ -125,8 +127,10 @@ export default function App() {
   if (authState === "onboarding") {
     return (
       <div className="app">
-        <div style={{ flex: 1, overflowY: "auto" }}>
-          <OnboardingScreen user={user} onDone={() => setAuthState("app")} />
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", justifyContent: "center" }}>
+          <div style={{ width: "100%", maxWidth: 640 }}>
+            <OnboardingScreen user={user} onDone={() => setAuthState("app")} />
+          </div>
         </div>
       </div>
     );

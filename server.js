@@ -10,6 +10,67 @@ const csv = require("csv-parser");
 
 const app = express();
 
+/**
+ * Run a Python script, trying candidate interpreters in order.
+ * Handles spawn ENOENT gracefully (rejects instead of crashing).
+ */
+function runPython(scriptPath, args = [], timeoutMs = 60000) {
+  const candidates = [
+    process.env.PYTHON_PATH,
+    "python3",
+    "python",
+    "py",
+  ].filter(Boolean);
+
+  return new Promise((resolve, reject) => {
+    let attempt = 0;
+
+    function tryNext() {
+      if (attempt >= candidates.length) {
+        return reject(new Error("No Python interpreter found (tried: " + candidates.join(", ") + ")"));
+      }
+      const cmd = candidates[attempt++];
+      const proc = spawn(cmd, [scriptPath, ...args], { windowsHide: true });
+      let output = "";
+      let error = "";
+      let settled = false;
+
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          try { proc.kill(); } catch {}
+          reject(new Error(`Python timed out (${cmd})`));
+        }
+      }, timeoutMs);
+
+      proc.stdout.on("data", (d) => { output += d.toString(); });
+      proc.stderr.on("data", (d) => { error += d.toString(); });
+      proc.on("error", (e) => {
+        if (settled) return;
+        // Interpreter missing — try next candidate.
+        clearTimeout(timer);
+        if (e.code === "ENOENT") return tryNext();
+        settled = true;
+        reject(e);
+      });
+      proc.on("close", (code) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (code === 0) resolve(output.trim());
+        else if (code != null && error.toLowerCase().includes("no module")) {
+          // Script ran but deps missing — surface a clear message.
+          reject(new Error(`Python deps missing: ${error.slice(0, 200)}`));
+        } else {
+          reject(new Error(error || `Python exited with code ${code}`));
+        }
+      });
+    }
+
+    tryNext();
+  });
+}
+
 app.use(cors());
 app.use(express.json());
 
@@ -875,25 +936,18 @@ app.post("/api/scan-food", upload.single("image"), async (req, res) => {
     }
 
     if (!predictedFood) {
-      predictedFood = await new Promise((resolve, reject) => {
-        const pythonProcess = spawn(process.env.PYTHON_PATH || "python3", [
-          path.join(__dirname, "predict_food.py"),
-          imagePath,
-        ]);
-        let output = "";
-        let error = "";
-
-        pythonProcess.stdout.on("data", (data) => {
-          output += data.toString();
-        });
-        pythonProcess.stderr.on("data", (data) => {
-          error += data.toString();
-        });
-        pythonProcess.on("close", (code) => {
-          if (code !== 0) reject(new Error(error || "Prediction failed"));
-          else resolve(output.trim().toLowerCase());
-        });
-      });
+      try {
+        predictedFood = (
+          await runPython(path.join(__dirname, "predict_food.py"), [imagePath])
+        ).toLowerCase();
+      } catch (pyErr) {
+        console.error("Local food model unavailable:", pyErr.message);
+        predictedFood = "";
+      }
+    }
+    if (!predictedFood) {
+      // Graceful fallback: unknown food rather than crashing.
+      predictedFood = "unknown";
     }
 
     try {

@@ -526,7 +526,15 @@ select.input-field option { background: var(--surface); }
 }
 
 /* Yes/No toggle pair for bulk assessment grids */
-.yn-pair { display: flex; gap: 8px; }
+.yn-pair { display: flex; gap: 8px; flex: 0 0 190px; }
+.q-num {
+  font-size: 12px; font-weight: 800; color: var(--text-faint);
+  min-width: 24px; padding-top: 3px; flex-shrink: 0;
+}
+.q-text { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .yn-pair { flex: 1 1 100%; }
+}
 .yn-btn {
   flex: 1;
   padding: 9px 10px;

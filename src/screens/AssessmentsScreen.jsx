@@ -413,25 +413,25 @@ export function PrakritiRunner({ uid, saved, onExit, onComplete }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {section.questions.map((q, i) => (
               <div key={q.id} className="card" style={{ padding: "14px 16px" }}>
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "var(--text-faint)", minWidth: 22, paddingTop: 2 }}>{i + 1}.</div>
-                  <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                  <div className="q-num">{i + 1}.</div>
+                  <div className="q-text">
                     <div style={{ fontSize: 13.5, color: "var(--text)", lineHeight: 1.55, marginBottom: 10 }}>{q.text}</div>
-                    <div className="yn-pair">
-                      {["Yes", "No"].map((opt) => (
-                        <button
-                          key={opt}
-                          className={`yn-btn ${opt.toLowerCase()} ${answers[q.id] === opt ? "selected" : ""}`}
-                          onClick={() => {
-                            const next = { ...answers, [q.id]: opt };
-                            setAnswers(next);
-                            persistSoon(next);
-                          }}
-                        >
-                          {opt}
-                        </button>
-                      ))}
-                    </div>
+                  </div>
+                  <div className="yn-pair">
+                    {["Yes", "No"].map((opt) => (
+                      <button
+                        key={opt}
+                        className={`yn-btn ${opt.toLowerCase()} ${answers[q.id] === opt ? "selected" : ""}`}
+                        onClick={() => {
+                          const next = { ...answers, [q.id]: opt };
+                          setAnswers(next);
+                          persistSoon(next);
+                        }}
+                      >
+                        {opt}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
