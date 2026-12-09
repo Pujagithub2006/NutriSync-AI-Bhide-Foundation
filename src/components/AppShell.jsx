@@ -1,34 +1,46 @@
 // ─── AppShell.jsx ────────────────────────────────────────────
-// Top navigation bar (desktop + mobile) with a compact bottom dock
-// on small screens. No sidebar.
+// Minimal top navigation: Home · Rhythm · Plan, plus a "More"
+// menu for secondary sections. Mobile uses a floating dock.
 import { useState } from "react";
 import {
-  Home, User, ClipboardList, CalendarClock, Waves, UtensilsCrossed,
-  Lightbulb, Target, FileText, Settings, Moon, Menu, X,
+  Home, Waves, Compass, UtensilsCrossed, FileText,
+  User, Settings, Moon, Menu, X,
 } from "lucide-react";
 
 export const NAV_ITEMS = [
   { key: "home", label: "Home", icon: Home },
-  { key: "track", label: "Track", icon: CalendarClock },
   { key: "rhythm", label: "Rhythm", icon: Waves },
-  { key: "assessments", label: "Assess", icon: ClipboardList },
-  { key: "insights", label: "Insights", icon: Lightbulb },
+  { key: "plan", label: "Plan", icon: Compass },
   { key: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
-  { key: "goals", label: "Goals", icon: Target },
   { key: "reports", label: "Reports", icon: FileText },
   { key: "profile", label: "Profile", icon: User },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export const TAB_TITLES = Object.fromEntries(NAV_ITEMS.map((n) => [n.key, n.label]));
+const MAIN_KEYS = ["home", "rhythm", "plan"];
+const MORE_KEYS = ["nutrition", "reports", "profile", "settings"];
+// Legacy tab keys that should highlight "Plan"/"Rhythm" parents.
+const TAB_ALIAS = {
+  track: "rhythm", insights: "plan", goals: "plan", assessments: "plan",
+  checkin: "plan", assistant: "plan", admin: "settings",
+};
+
+export const TAB_TITLES = {
+  home: "Home", rhythm: "Rhythm", plan: "Plan",
+  nutrition: "Nutrition", reports: "Reports", profile: "Profile", settings: "Settings",
+  track: "Rhythm", insights: "Plan", goals: "Plan", assessments: "Assessments",
+  checkin: "Check-in", assistant: "Assistant", admin: "Researcher",
+};
 
 export default function AppShell({ tab, onNavigate, children, user }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const activeKey = TAB_ALIAS[tab] || tab;
   const title = TAB_TITLES[tab] || "Circadian Health";
+  const moreActive = MORE_KEYS.includes(activeKey);
 
   const navBtn = (item, compact = false) => {
     const Icon = item.icon;
-    const active = tab === item.key;
+    const active = activeKey === item.key;
     return (
       <button
         key={item.key}
@@ -53,13 +65,13 @@ export default function AppShell({ tab, onNavigate, children, user }) {
         </button>
 
         <nav className="topnav-links">
-          {NAV_ITEMS.slice(0, 5).map((i) => navBtn(i))}
+          {NAV_ITEMS.slice(0, 3).map((i) => navBtn(i))}
         </nav>
 
         <div className="topnav-right">
           <div className="topnav-more-wrap">
             <button
-              className={`topnav-item ${["nutrition", "goals", "reports", "profile", "settings"].includes(tab) ? "active" : ""}`}
+              className={`topnav-item ${moreActive ? "active" : ""}`}
               onClick={() => setMenuOpen((o) => !o)}
             >
               {menuOpen ? <X size={17} /> : <Menu size={17} />}
@@ -67,7 +79,7 @@ export default function AppShell({ tab, onNavigate, children, user }) {
             </button>
             {menuOpen && (
               <div className="topnav-dropdown">
-                {NAV_ITEMS.slice(5).map((i) => navBtn(i))}
+                {NAV_ITEMS.slice(3).map((i) => navBtn(i))}
                 {user?.email && (
                   <div className="topnav-email">{user.email}</div>
                 )}
@@ -90,9 +102,9 @@ export default function AppShell({ tab, onNavigate, children, user }) {
       {/* Mobile bottom dock */}
       <nav className="bottom-nav">
         <div className="bottom-nav-inner">
-          {NAV_ITEMS.slice(0, 5).map((i) => navBtn(i, true))}
+          {NAV_ITEMS.slice(0, 4).map((i) => navBtn(i, true))}
           <button
-            className={`bottom-nav-item ${["assessments","insights","goals","reports","profile","settings"].includes(tab) ? "active" : ""}`}
+            className={`bottom-nav-item ${moreActive ? "active" : ""}`}
             onClick={() => setMenuOpen(true)}
           >
             <Menu size={20} strokeWidth={2.2} />
@@ -101,15 +113,15 @@ export default function AppShell({ tab, onNavigate, children, user }) {
         </div>
       </nav>
 
-      {/* Mobile "more" sheet */}
+      {/* "More" sheet */}
       {menuOpen && (
         <div className="modal-backdrop" onClick={() => setMenuOpen(false)}>
           <div className="modal-sheet" style={{ maxHeight: "60svh" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 17, marginBottom: 14 }}>Menu</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              {NAV_ITEMS.map((i) => {
+              {NAV_ITEMS.slice(4).map((i) => {
                 const Icon = i.icon;
-                const active = tab === i.key;
+                const active = activeKey === i.key;
                 return (
                   <button
                     key={i.key}

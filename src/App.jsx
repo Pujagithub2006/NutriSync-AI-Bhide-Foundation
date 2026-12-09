@@ -15,10 +15,9 @@ import LoginScreen from "./screens/LoginScreen";
 import OnboardingScreen from "./screens/OnboardingScreen";
 import DashboardScreen from "./screens/DashboardScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import RhythmHubScreen from "./screens/RhythmHubScreen";
+import PlanScreen from "./screens/PlanScreen";
 import AssessmentsScreen from "./screens/AssessmentsScreen";
-import TrackScreen from "./screens/TrackScreen";
-import RhythmScreen from "./screens/RhythmScreen";
-import NutritionScreen from "./screens/NutritionScreen";
 import InsightsScreen from "./screens/InsightsScreen";
 import GoalsScreen from "./screens/GoalsScreen";
 import ReportsScreen from "./screens/ReportsScreen";
@@ -26,6 +25,7 @@ import SettingsScreen from "./screens/SettingsScreen";
 import AdminScreen from "./screens/AdminScreen";
 import CheckInScreen from "./screens/CheckInScreen";
 import AIScreen from "./screens/AIScreen";
+import NutritionScreen from "./screens/NutritionScreen";
 
 function Splash({ label = "Circadian Health" }) {
   return (
@@ -152,19 +152,28 @@ export default function App() {
           />
         )}
         {tab === "profile" && <ProfileScreen onLogout={handleLogout} />}
-        {tab === "assessments" && <AssessmentsScreen uid={uid} />}
-        {tab === "track" && (
-          <TrackScreen
+        {tab === "rhythm" && (
+          <RhythmHubScreen
             uid={uid}
             refreshToken={refreshToken}
             onOpenVoice={() => setModal("voice")}
             onOpenPhoto={() => setModal("photo")}
           />
         )}
-        {tab === "rhythm" && <RhythmScreen uid={uid} refreshToken={refreshToken} />}
-        {tab === "nutrition" && <NutritionScreen vitals={vitals} refreshToken={refreshToken} />}
+        {tab === "plan" && <PlanScreen uid={uid} refreshToken={refreshToken} onNavigate={setTab} />}
+        {/* Deep-link tabs (reachable from cards/buttons inside Plan) */}
+        {tab === "track" && (
+          <RhythmHubScreen
+            uid={uid}
+            refreshToken={refreshToken}
+            onOpenVoice={() => setModal("voice")}
+            onOpenPhoto={() => setModal("photo")}
+          />
+        )}
+        {tab === "assessments" && <AssessmentsScreen uid={uid} />}
         {tab === "insights" && <InsightsScreen uid={uid} refreshToken={refreshToken} onNavigate={setTab} />}
         {tab === "goals" && <GoalsScreen uid={uid} refreshToken={refreshToken} />}
+        {tab === "nutrition" && <NutritionScreen vitals={vitals} refreshToken={refreshToken} />}
         {tab === "reports" && <ReportsScreen uid={uid} refreshToken={refreshToken} />}
         {tab === "settings" && <SettingsScreen uid={uid} onLogout={handleLogout} onNavigate={setTab} />}
         {tab === "admin" && <AdminScreen uid={uid} refreshToken={refreshToken} />}

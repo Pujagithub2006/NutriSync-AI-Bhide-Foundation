@@ -176,6 +176,46 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
         </>
       )}
 
+      {/* Recommended rhythm for today */}
+      <div className="section-title">Today's rhythm</div>
+      <div style={{ padding: "0 20px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+        <div className="card" style={{ padding: "12px 14px" }}>
+          <div className="stat-label">Sleep window</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3 }}>
+            {(() => {
+              const c = assessments.circadian;
+              const s = assessments.sleep;
+              const bed = c?.freeSleepMin ?? c?.workSleepMin;
+              const wake = c?.freeWakeMin ?? c?.workWakeMin;
+              if (bed != null && wake != null) return `${fmtClockMin(bed)} → ${fmtClockMin(wake)}`;
+              if (s?.sleepMidpointMin != null) return `midpoint ${fmtClockMin(s.sleepMidpointMin)}`;
+              return analytics.sleep.status === "ok" && analytics.sleep.avgBedtimeMin != null
+                ? `${fmtClockMin(analytics.sleep.avgBedtimeMin)} → ${fmtClockMin(analytics.sleep.avgWakeMin)}`
+                : "Log sleep to see yours";
+            })()}
+          </div>
+          <div className="stat-sub">aim to keep it consistent</div>
+        </div>
+        <div className="card" style={{ padding: "12px 14px" }}>
+          <div className="stat-label">Eating window</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3 }}>
+            {analytics.eating.status === "ok" && analytics.eating.avgEatingWindowMin != null
+              ? `${fmtMin(analytics.eating.avgEatingWindowMin)} avg`
+              : "~12 h target"}
+          </div>
+          <div className="stat-sub">finish dinner ≥3 h before bed</div>
+        </div>
+        <div className="card" style={{ padding: "12px 14px" }}>
+          <div className="stat-label">Light & movement</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--primary-dark)", marginTop: 3 }}>
+            {analytics.light.status === "ok" && analytics.light.avgNaturalLightHoursPerDay != null
+              ? `${analytics.light.avgNaturalLightHoursPerDay.toFixed(1)} h daylight`
+              : "Get morning light"}
+          </div>
+          <div className="stat-sub">{analytics.activity.status === "ok" && analytics.activity.avgDailySteps != null ? `${Math.round(analytics.activity.avgDailySteps).toLocaleString()} avg steps` : "Move regularly through the day"}</div>
+        </div>
+      </div>
+
       {/* Feedogram preview */}
       <div className="section-title" style={{ cursor: "pointer" }} onClick={() => onNavigate("rhythm")}>
         Your 24-hour rhythm <span className="section-title-action">Open My Rhythm →</span>
