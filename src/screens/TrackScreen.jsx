@@ -37,6 +37,15 @@ const GROUPS = [
   { key: "wellbeing", title: "Mood, energy & vitals", types: ["mood", "energy", "vitals", "note"] },
 ];
 
+// One-tap presets for a typical student day.
+const STUDENT_TEMPLATES = [
+  { label: "🎓 Lecture/class", type: "note", details: { text: "Lecture / class" } },
+  { label: "📚 Study block", type: "note", details: { text: "Study session" } },
+  { label: "😴 Nap", type: "sleep", details: { nap: true } },
+  { label: "☕ Caffeine", type: "note", details: { text: "Caffeine" } },
+  { label: "📝 Exam", type: "note", details: { text: "Exam" } },
+];
+
 function describe(e) {
   const d = e.details || {};
   switch (e.type) {
@@ -140,6 +149,20 @@ export default function TrackScreen({ uid, refreshToken = 0, onOpenVoice, onOpen
       <div style={{ padding: "14px 20px 0" }} className="chip-row">
         <button className="pill" onClick={onOpenPhoto} style={{ borderColor: "var(--accent)", color: "var(--primary)" }}><Camera size={14} /> Meal photo</button>
         <button className="pill" onClick={onOpenVoice} style={{ borderColor: "var(--accent)", color: "var(--primary)" }}><Mic size={14} /> Voice</button>
+      </div>
+
+      {/* Student-day presets */}
+      <div className="section-title">Student day</div>
+      <div style={{ padding: "0 20px" }} className="chip-row">
+        {STUDENT_TEMPLATES.map((t) => (
+          <button
+            key={t.label}
+            className="pill"
+            onClick={() => setFormState({ mode: "add", type: t.type, initial: { type: t.type, timestamp: Date.now(), details: { ...t.details } } })}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
       {/* Quick actions */}

@@ -410,26 +410,29 @@ export function PrakritiRunner({ uid, saved, onExit, onComplete }) {
           <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>
             Answer <strong>Yes</strong> or <strong>No</strong> for each statement — tap quickly, you can change answers anytime.
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {section.questions.map((q, i) => (
-              <div key={q.id} className="card" style={{ padding: "12px 14px" }}>
-                <div style={{ fontSize: 12, color: "var(--text-faint)", fontWeight: 700, marginBottom: 6 }}>{i + 1}.</div>
-                <div style={{ fontSize: 13, color: "var(--text)", lineHeight: 1.5, marginBottom: 10 }}>{q.text}</div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  {["Yes", "No"].map((opt) => (
-                    <button
-                      key={opt}
-                      className={`assess-option ${answers[q.id] === opt ? "selected" : ""}`}
-                      style={{ flex: 1, textAlign: "center", padding: "8px 10px", fontSize: 13 }}
-                      onClick={() => {
-                        const next = { ...answers, [q.id]: opt };
-                        setAnswers(next);
-                        persistSoon(next);
-                      }}
-                    >
-                      {opt}
-                    </button>
-                  ))}
+              <div key={q.id} className="card" style={{ padding: "14px 16px" }}>
+                <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: "var(--text-faint)", minWidth: 22, paddingTop: 2 }}>{i + 1}.</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13.5, color: "var(--text)", lineHeight: 1.55, marginBottom: 10 }}>{q.text}</div>
+                    <div className="yn-pair">
+                      {["Yes", "No"].map((opt) => (
+                        <button
+                          key={opt}
+                          className={`yn-btn ${opt.toLowerCase()} ${answers[q.id] === opt ? "selected" : ""}`}
+                          onClick={() => {
+                            const next = { ...answers, [q.id]: opt };
+                            setAnswers(next);
+                            persistSoon(next);
+                          }}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}

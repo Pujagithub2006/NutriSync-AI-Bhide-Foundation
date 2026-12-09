@@ -66,6 +66,11 @@ body {
   overflow: hidden;
   position: relative;
 }
+.app-content > * {
+  width: 100%;
+  max-width: 1080px;
+  align-self: center;
+}
 
 /* Top navigation */
 .topnav {
@@ -158,6 +163,7 @@ body {
   scrollbar-color: var(--border-strong) transparent;
   padding-bottom: 96px;
 }
+.screen-inner-wide { max-width: 1080px; margin: 0 auto; }
 .screen::-webkit-scrollbar { width: 6px; }
 .screen::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
 
@@ -287,12 +293,12 @@ select.input-field option { background: var(--surface); }
 .card {
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius);
+  border-radius: 18px;
   padding: 18px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm), 0 1px 2px rgba(15,23,42,0.04);
 }
 .card-hover { transition: box-shadow 0.2s, transform 0.2s; }
-.card-hover:hover { box-shadow: var(--shadow-md); }
+.card-hover:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 
 /* ── Section title ─────────────────────────────────────── */
 .section-title {
@@ -517,6 +523,34 @@ select.input-field option { background: var(--surface); }
   background: rgba(37,99,235,0.07);
   color: var(--primary);
   font-weight: 600;
+}
+
+/* Yes/No toggle pair for bulk assessment grids */
+.yn-pair { display: flex; gap: 8px; }
+.yn-btn {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: center;
+}
+.yn-btn:hover { border-color: var(--accent); color: var(--text); }
+.yn-btn.yes.selected {
+  border-color: var(--green);
+  background: rgba(22,163,74,0.10);
+  color: var(--green);
+}
+.yn-btn.no.selected {
+  border-color: var(--red);
+  background: rgba(220,38,38,0.08);
+  color: var(--red);
 }
 
 /* ── Misc ──────────────────────────────────────────────── */
