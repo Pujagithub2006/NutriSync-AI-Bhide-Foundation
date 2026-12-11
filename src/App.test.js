@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders login screen', () => {
+test('renders login screen', async () => {
   render(<App />);
-  expect(screen.getByText(/NutriSync AI/i)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument();
+  expect(await screen.findByText(/NutriSync AI/i)).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /sign in/i })).toBeInTheDocument();
 });

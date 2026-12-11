@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft, ChevronRight, Clock, MoonStar, Leaf,
-  CheckCircle2, Play, RotateCcw,
+  CheckCircle2, Play,
 } from "lucide-react";
 import {
   CIRCADIANS_QUESTIONS, PRAKRITI_SECTIONS, SLEEP_QUESTIONS,
@@ -12,6 +12,8 @@ import {
 } from "../data/assessments";
 import { assessmentStore, profileStore } from "../services/events";
 import { storage } from "../utils/storage";
+import AdaptiveRunner from "./AdaptiveRunner";
+import AssessmentResult from "./assessmentResults";
 
 const ASSESSMENTS = [
   {
@@ -21,24 +23,27 @@ const ASSESSMENTS = [
     icon: Clock,
     color: "var(--accent)",
     count: CIRCADIANS_QUESTIONS.length,
+    adaptiveCount: "~12–16",
     minutes: "~6 min",
   },
   {
     key: "sleep",
     title: "Sleep Assessment",
-    desc: "11 questions about your sleep schedule, quality and daytime sleepiness. Custom questionnaire.",
+    desc: "Questions about your sleep schedule, quality and daytime sleepiness. Custom questionnaire.",
     icon: MoonStar,
     color: "var(--accent2)",
     count: SLEEP_QUESTIONS.length,
+    adaptiveCount: "~8–10",
     minutes: "~3 min",
   },
   {
     key: "prakriti",
     title: "Prakriti Profile",
-    desc: "103 questions exploring Vata, Pitta and Kapha tendencies — answer Yes/No in quick batches.",
+    desc: "Exploring Vata, Pitta and Kapha tendencies — adaptive mode asks only the most informative items.",
     icon: Leaf,
     color: "var(--green)",
     count: 103,
+    adaptiveCount: "~18–30",
     minutes: "~8 min",
   },
 ];
@@ -47,6 +52,8 @@ export default function AssessmentsScreen({ uid }) {
   const [active, setActive] = useState(null); // assessment key being run
   const [results, setResults] = useState({});
   const [inProgress, setInProgress] = useState({});
+  const [docs, setDocs] = useState({});
+  const [modes, setModes] = useState({}); // 'adaptive' | 'full' per assessment
 
   useEffect(() => {
     let live = true;
@@ -57,6 +64,7 @@ export default function AssessmentsScreen({ uid }) {
         assessmentStore.load(uid, "prakriti"),
       ]);
       if (!live) return;
+      setDocs({ circadian: c, sleep: s, prakriti: p });
       if (c?.result) setResults((r) => ({ ...r, circadian: c.result }));
       if (s?.result) setResults((r) => ({ ...r, sleep: s.result }));
       if (p?.result) setResults((r) => ({ ...r, prakriti: p.result }));
@@ -72,32 +80,29 @@ export default function AssessmentsScreen({ uid }) {
     };
   }, [uid]);
 
+  function modeFor(key) {
+    return modes[key] || inProgress[key]?.mode || "adaptive";
+  }
+
   if (active) {
-    if (active === "prakriti") {
-      return (
-        <PrakritiRunner
-          uid={uid}
-          saved={inProgress.prakriti}
-          onExit={() => setActive(null)}
-          onComplete={(result) => {
-            setResults((r) => ({ ...r, prakriti: result }));
-            setActive(null);
-          }}
-        />
-      );
+    const mode = modeFor(active);
+    const savedDoc = inProgress[active];
+    const shared = {
+      uid,
+      saved: savedDoc,
+      onExit: () => setActive(null),
+      onComplete: (result) => {
+        setResults((r) => ({ ...r, [active]: result }));
+        setActive(null);
+      },
+    };
+    if (mode === "adaptive") {
+      return <AdaptiveRunner kind={active} priorDocs={docs} {...shared} />;
     }
-    return (
-      <AssessmentRunner
-        uid={uid}
-        kind={active}
-        saved={inProgress[active]}
-        onExit={() => setActive(null)}
-        onComplete={(result) => {
-          setResults((r) => ({ ...r, [active]: result }));
-          setActive(null);
-        }}
-      />
-    );
+    if (active === "prakriti") {
+      return <PrakritiRunner {...shared} />;
+    }
+    return <AssessmentRunner kind={active} {...shared} />;
   }
 
   return (
@@ -127,8 +132,20 @@ export default function AssessmentsScreen({ uid }) {
                   </div>
                   <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 3, lineHeight: 1.5 }}>{a.desc}</div>
                   <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, fontWeight: 600 }}>
-                    {a.count} questions · {a.minutes}
+                    adaptive {a.adaptiveCount} · full {a.count} · {a.minutes}
                     {resuming && <span className="badge badge-amber" style={{ marginLeft: 8 }}>in progress</span>}
+                  </div>
+                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                    {[["adaptive", "Adaptive"], ["full", "Full"]].map(([m, label]) => (
+                      <button
+                        key={m}
+                        className={`pill ${modeFor(a.key) === m ? "selected" : ""}`}
+                        style={{ fontSize: 10, padding: "4px 10px", cursor: "pointer" }}
+                        onClick={() => setModes((s) => ({ ...s, [a.key]: m }))}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                   {done && (
                     <button className="btn-ghost" style={{ marginTop: 10, fontSize: 12, padding: "6px 12px" }} onClick={() => setActive(a.key)}>
@@ -537,111 +554,4 @@ export function PrakritiRunner({ uid, saved, onExit, onComplete }) {
   );
 }
 
-// ── Result views ─────────────────────────────────────────────
-function AssessmentResult({ kind, result, onDone, onRetake }) {
-  return (
-    <div className="screen">
-      <div style={{ padding: "24px 24px 0" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-          <CheckCircle2 size={26} color="var(--green)" />
-          <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 22, color: "var(--primary-dark)" }}>Assessment complete</div>
-        </div>
-        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{result.disclaimer}</div>
-      </div>
-
-      <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
-        {kind === "circadian" && <CircadianResult r={result} />}
-        {kind === "sleep" && <SleepResult r={result} />}
-        {kind === "prakriti" && <PrakritiResult r={result} />}
-
-        <div className="card" style={{ background: "var(--surface2)" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>Scoring method</div>
-          <div style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.6 }}>{result.method}</div>
-        </div>
-
-        <div style={{ display: "flex", gap: 10 }}>
-          <button className="btn-outline" style={{ flex: 1 }} onClick={onRetake}>
-            <RotateCcw size={14} style={{ display: "inline", verticalAlign: -2 }} /> Retake
-          </button>
-          <button className="btn-primary" style={{ flex: 2 }} onClick={onDone}>Done</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CircadianResult({ r }) {
-  const fmt = (m) => m == null ? "–" : `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, "0")}`;
-  return (
-    <>
-      {r.chronotypeHint && (
-        <div className="card" style={{ borderLeft: "3px solid var(--accent)" }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Observed pattern</div>
-          <div style={{ fontFamily: "var(--font-head)", fontWeight: 800, fontSize: 20, color: "var(--primary-dark)", marginTop: 4 }}>{r.chronotypeHint}</div>
-        </div>
-      )}
-      <div className="card">
-        <div className="kv-row"><span className="k">Workday wake-up</span><span className="v">{fmt(r.workWakeMin)}</span></div>
-        <div className="kv-row"><span className="k">Free-day wake-up</span><span className="v">{fmt(r.freeWakeMin)}</span></div>
-        <div className="kv-row"><span className="k">Workday bedtime</span><span className="v">{fmt(r.workSleepMin)}</span></div>
-        <div className="kv-row"><span className="k">Free-day bedtime</span><span className="v">{fmt(r.freeSleepMin)}</span></div>
-        <div className="kv-row"><span className="k">Work/free wake difference</span><span className="v">{r.socialJetLagMin != null ? `${Math.round(r.socialJetLagMin / 60 * 10) / 10} h` : "–"}</span></div>
-        <div className="kv-row"><span className="k">Preferred mental peak</span><span className="v">{r.peakWindow || "–"}</span></div>
-      </div>
-      {r.flags?.length > 0 && (
-        <div className="card">
-          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Worth watching</div>
-          {r.flags.map((f, i) => (
-            <div key={i} style={{ fontSize: 13, color: "var(--text)", padding: "6px 0", borderBottom: i < r.flags.length - 1 ? "1px solid var(--border)" : "none" }}>• {f}</div>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
-function SleepResult({ r }) {
-  const fmt = (m) => m == null ? "–" : `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, "0")}`;
-  return (
-    <div className="card">
-      <div className="kv-row"><span className="k">Estimated sleep duration</span><span className="v">{r.estimatedDurationMin != null ? `${(r.estimatedDurationMin / 60).toFixed(1)} h` : "–"}</span></div>
-      <div className="kv-row"><span className="k">Free-day duration</span><span className="v">{r.freeDayDurationMin != null ? `${(r.freeDayDurationMin / 60).toFixed(1)} h` : "–"}</span></div>
-      <div className="kv-row"><span className="k">Sleep midpoint</span><span className="v">{fmt(r.sleepMidpointMin)}</span></div>
-      <div className="kv-row"><span className="k">Work/free midpoint gap</span><span className="v">{r.socialJetLagMin != null ? `${Math.round(r.socialJetLagMin / 60 * 10) / 10} h` : "–"}</span></div>
-      {r.sleepDebtMin != null && (
-        <div className="kv-row"><span className="k">Estimated nightly shortfall vs target</span><span className="v">{Math.round(r.sleepDebtMin)} min</span></div>
-      )}
-      <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 10, lineHeight: 1.5 }}>{r.assumptions}</div>
-    </div>
-  );
-}
-
-function PrakritiResult({ r }) {
-  const names = { vata: "Vata", pitta: "Pitta", kapha: "Kapha" };
-  const colors = { vata: "#6366f1", pitta: "#ef4444", kapha: "#0d9488" };
-  return (
-    <>
-      <div className="card">
-        <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>Tendency profile</div>
-        {Object.entries(r.normalized).map(([k, pct]) => (
-          <div key={k} style={{ marginBottom: 12 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-              <span>{names[k]} {k === r.dominant && <span className="badge badge-green" style={{ fontSize: 9, marginLeft: 4 }}>dominant</span>}</span>
-              <span style={{ color: "var(--text-muted)" }}>{pct}%</span>
-            </div>
-            <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${pct}%`, background: colors[k] }} />
-            </div>
-            <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 2 }}>{r.doshas[k].yes}/{r.doshas[k].total} “Yes” answers</div>
-          </div>
-        ))}
-      </div>
-      <div className="card" style={{ background: "rgba(13,148,136,0.06)", borderColor: "rgba(13,148,136,0.25)" }}>
-        <div style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.6 }}>
-          This is a <strong>traditional self-assessment</strong> inspired by Ayurveda. It is kept
-          separate from your physiological circadian analytics and is not a medical diagnosis.
-        </div>
-      </div>
-    </>
-  );
-}
+// Result views live in ./assessmentResults (shared with AdaptiveRunner).

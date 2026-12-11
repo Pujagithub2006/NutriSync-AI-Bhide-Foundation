@@ -537,6 +537,50 @@ export function scorePrakriti(answers) {
   };
 }
 
+/**
+ * Adaptive Prakriti scoring: % of "Yes" over the items ACTUALLY asked
+ * per section (not the full 25/28). Honest about partial coverage.
+ */
+export function scorePrakritiAdaptive(answers, askedIds) {
+  const asked = new Set([...askedIds].map(String));
+  const result = {};
+  let dominant = null;
+  let dominantPct = -1;
+  let askedTotal = 0;
+  for (const section of PRAKRITI_SECTIONS) {
+    const askedQs = section.questions.filter((q) => asked.has(String(q.id)));
+    const yes = askedQs.filter((q) => answers[q.id] === "Yes").length;
+    const total = askedQs.length;
+    askedTotal += total;
+    const pct = total ? Math.round((yes / total) * 100) : 0;
+    result[section.key] = { yes, total, pct, fullTotal: section.questions.length };
+    if (pct > dominantPct) {
+      dominantPct = pct;
+      dominant = section.key;
+    }
+  }
+  const sum =
+    result.vata.pct + result.pitta.pct + result.kapha.pct || 1;
+  return {
+    doshas: result,
+    dominant,
+    normalized: {
+      vata: Math.round((result.vata.pct / sum) * 100),
+      pitta: Math.round((result.pitta.pct / sum) * 100),
+      kapha: Math.round((result.kapha.pct / sum) * 100),
+    },
+    adaptive: true,
+    askedCount: askedTotal,
+    fullCount: PRAKRITI_SECTIONS.reduce((a, s) => a + s.questions.length, 0),
+    method:
+      "Adaptive exploratory scoring: % of 'Yes' responses over the items " +
+      "actually asked per section (sequential beta-binomial stopping), then " +
+      "normalised across sections. Provisional heuristics — not calibrated " +
+      "IRT and not ChronoPrakriti's proprietary scoring.",
+    disclaimer: DISCLAIMER,
+  };
+}
+
 /** Sleep questionnaire → metrics. */
 export function scoreSleepQuestionnaire(answers) {
   const toMin = (t) => {
