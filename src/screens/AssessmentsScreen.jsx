@@ -136,7 +136,7 @@ export default function AssessmentsScreen({ uid }) {
                 {!done ? (
                   <button
                     className="btn-primary"
-                    style={{ padding: "9px 16px", fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}
+                    style={{ width: "auto", padding: "9px 18px", fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}
                     onClick={() => setActive(a.key)}
                   >
                     {resuming ? "Resume" : <><Play size={14} style={{ display: "inline", verticalAlign: -2 }} /> Start</>}
