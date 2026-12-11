@@ -285,3 +285,51 @@ in `assessmentStore`.
   partial answers (null-safe) — adaptive results must report coverage, not
   pretend skipped items were answered.
 - Rollout plan: shadow mode during beta → calibration wave → adaptive default.
+
+---
+
+## Implementation status (as built)
+
+The adaptive system described above is **implemented and live** in the app.
+
+### Files
+
+| File | Role |
+|---|---|
+| `src/data/adaptiveMeta.js` | Per-question metadata: parameters, priorities, redundancy-group caps, provisional Prakriti rank orders, duplicate groups, generated follow-up definitions. Provisional heuristics — no calibrated IRT parameters. |
+| `src/services/adaptiveEngine.js` | The CAT engine: question bank, parameter-state derivation (`established`/`inferred`/`unknown`), eligibility + information-need scoring, beta-binomial section stopping, conditional skips, cross-assessment parameter reuse, coverage/reduction summaries. |
+| `src/services/adaptiveEngine.test.js` | 6 unit tests covering caps, required parameters, duplicate suppression, cross-assessment reuse, and summary honesty. |
+| `src/screens/AdaptiveRunner.jsx` | Adaptive runner for all three assessments — per-answer question selection, resume support (order + answers persisted to Firestore), optional-question skipping, generated-follow-up badge. |
+| `src/screens/assessmentResults.jsx` | Shared result views + "Adaptive mode" card: questions asked/total, skipped, reduction %, generated follow-ups, per-parameter coverage status, and an explicit "not fully assessed" list. |
+| `src/data/assessments.js` | Added `scorePrakritiAdaptive(answers, askedIds)` — scores `%Yes` over items actually asked per section; never counts skipped items as answered. |
+| `src/screens/AssessmentsScreen.jsx` | Per-card **Adaptive / Full** toggle (adaptive default), passes prior assessment docs to the engine for cross-assessment parameter reuse. |
+
+### How it works at runtime
+
+1. **Selection loop** — after every answer, `selectNext(kind, answers, askedIds, knownParams)` recomputes eligible candidates and picks the highest information-need score. Question order is never the original order.
+2. **Eligibility** — a question is excluded if already asked, its redundancy group is saturated (e.g., only one of Q5/Q9/Q10/Q11 morning-alertness items is ever asked), a conditional rule skips it (e.g., `naps` when sleep looks healthy), or all parameters it measures are already covered.
+3. **Parameter state** — each parameter is tracked as `established` (directly answered), `inferred` (known from another completed assessment, e.g., sleep latency answered in the Sleep assessment suppresses Circadian Q8), `unknown`, or derived (e.g., `socialJetLag` from the four timing answers). Skipped questions never mark a parameter as evaluated.
+4. **Prakriti stopping** — per-section beta-binomial posterior on `%Yes`; a section stops when the 90% credible interval half-width < 0.22, 10 items asked, or the section is exhausted. Sections are interleaved and the most uncertain section is served next.
+5. **Generated follow-ups** — one labelled generated item exists (`gen-screen-before-bed`, triggered by sleep latency ≥ 30 min). It is clearly marked in the UI and counted separately in the summary.
+6. **Honest reporting** — results show asked/skipped/reduction and a coverage matrix; parameters that could not be assessed are listed explicitly.
+
+### Measured question counts (simulated runs)
+
+| Assessment | Full | Adaptive asked | Reduction |
+|---|---:|---:|---:|
+| Circadian | 25 | ~16 (incl. generated follow-up) | ~36% |
+| Sleep | 11 | ~10 | ~9% |
+| Prakriti | 78 | ~15–30 (fewer for consistent answer patterns) | ~60–80% |
+
+Typical total across all three: **~41–56 vs 114**.
+
+### What is NOT implemented yet (by design)
+
+- **No calibrated IRT parameters** — all selection weights are provisional
+  heuristics. GRM/2PL calibration requires pilot data (beta wave 1).
+- **No shadow mode** — adaptive is the default; full questionnaire remains
+  available via the per-card toggle for validation comparisons.
+- **Single generated follow-up** — the follow-up mechanism exists; more rules
+  can be added as uncertainty patterns emerge from real data.
+- **Passive-data fusion** — parameters are not yet pre-marked `established`
+  from logged sleep/activity events (planned improvement #3).
