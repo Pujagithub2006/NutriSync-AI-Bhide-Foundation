@@ -120,44 +120,61 @@ export default function AssessmentsScreen({ uid }) {
           const resuming = !!inProgress[a.key];
           const Icon = a.icon;
           return (
-            <div key={a.key} className="card card-hover">
-              <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+            <div key={a.key} className="card card-hover" style={{ padding: "16px 18px" }}>
+              {/* Header row: icon + title + action */}
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <div style={{ width: 44, height: 44, borderRadius: 12, background: `color-mix(in srgb, ${a.color} 12%, white)`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   <Icon size={22} color={a.color} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <div style={{ fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 16, color: "var(--text)" }}>{a.title}</div>
                     {done && <CheckCircle2 size={16} color="var(--green)" />}
+                    {resuming && <span className="badge badge-amber" style={{ fontSize: 10 }}>in progress</span>}
                   </div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 3, lineHeight: 1.5 }}>{a.desc}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 6, fontWeight: 600 }}>
-                    adaptive {a.adaptiveCount} · full {a.count} · {a.minutes}
-                    {resuming && <span className="badge badge-amber" style={{ marginLeft: 8 }}>in progress</span>}
-                  </div>
-                  <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-                    {[["adaptive", "Adaptive"], ["full", "Full"]].map(([m, label]) => (
-                      <button
-                        key={m}
-                        className={`pill ${modeFor(a.key) === m ? "selected" : ""}`}
-                        style={{ fontSize: 10, padding: "4px 10px", cursor: "pointer" }}
-                        onClick={() => setModes((s) => ({ ...s, [a.key]: m }))}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  {done && (
-                    <button className="btn-ghost" style={{ marginTop: 10, fontSize: 12, padding: "6px 12px" }} onClick={() => setActive(a.key)}>
-                      View / retake
-                    </button>
-                  )}
                 </div>
-                {!done && (
-                  <button className="btn-primary" style={{ padding: "10px 16px", fontSize: 13, whiteSpace: "nowrap", alignSelf: "center" }} onClick={() => setActive(a.key)}>
+                {!done ? (
+                  <button
+                    className="btn-primary"
+                    style={{ padding: "9px 16px", fontSize: 13, whiteSpace: "nowrap", flexShrink: 0 }}
+                    onClick={() => setActive(a.key)}
+                  >
                     {resuming ? "Resume" : <><Play size={14} style={{ display: "inline", verticalAlign: -2 }} /> Start</>}
                   </button>
+                ) : (
+                  <button
+                    className="btn-ghost"
+                    style={{ padding: "8px 14px", fontSize: 12, whiteSpace: "nowrap", flexShrink: 0 }}
+                    onClick={() => setActive(a.key)}
+                  >
+                    View / retake
+                  </button>
                 )}
+              </div>
+
+              {/* Description: full card width */}
+              <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 10, lineHeight: 1.55 }}>
+                {a.desc}
+              </div>
+
+              {/* Meta row: stats + mode selector */}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
+                <span style={{ fontSize: 11, color: "var(--text-faint)", fontWeight: 600 }}>
+                  adaptive {a.adaptiveCount} · full {a.count} · {a.minutes}
+                </span>
+                <span style={{ flex: 1 }} />
+                <div style={{ display: "flex", gap: 6 }}>
+                  {[["adaptive", "Adaptive"], ["full", "Full"]].map(([m, label]) => (
+                    <button
+                      key={m}
+                      className={`pill ${modeFor(a.key) === m ? "selected" : ""}`}
+                      style={{ fontSize: 10, padding: "4px 11px" }}
+                      onClick={() => setModes((s) => ({ ...s, [a.key]: m }))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           );
