@@ -9,6 +9,7 @@ import { db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
+import { APP_VERSION, APP_RELEASE } from "../version";
 
 export default function SettingsScreen({ uid, onLogout, onNavigate }) {
   const [targets, setTargets] = useState({ waterTargetMl: 2000, sleepTargetHours: 7.5 });
@@ -187,6 +188,7 @@ export default function SettingsScreen({ uid, onLogout, onNavigate }) {
       <div style={{ padding: "20px", fontSize: 11, color: "var(--text-faint)", lineHeight: 1.6 }}>
         Circadian Health & Lifestyle Intelligence Platform · data stored in Firebase Firestore under
         your account · all calculations are transparent and reproducible · not a medical device.
+        <div style={{ marginTop: 6 }}>v{APP_VERSION} · {APP_RELEASE}</div>
       </div>
     </div>
   );

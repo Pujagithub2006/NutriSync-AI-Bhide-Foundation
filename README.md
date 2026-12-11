@@ -10,15 +10,24 @@ research-grade dataset pipeline. Built on top of the NutriSync nutrition engine.
 
 **Live beta:** https://bhide-foundation-nutrisync.onrender.com/
 
+## Release
+
+**v1.0.0 — Version 1.** Alpha testing complete; ready for beta.
+Includes Firebase per-user persistence with offline retry, adaptive
+computerized assessments (`OPTIMIZED_QUESTIONNAIRE.md`), AI meal/plan features,
+goals, reports/export, and the full daily-tracking suite.
+
 </div>
 
 ---
 
 ## What it does
 
-- **Circadian & sleep assessments** — the 103-question ChronoPrakriti questionnaire
-  (verbatim public wording), a 25-question circadian lifestyle section, and a custom
-  sleep questionnaire. All clearly labelled as self-report, non-diagnostic tools.
+- **Circadian & sleep assessments** — adaptive computerized versions of the
+  ChronoPrakriti questionnaire (103 questions), the 25-question circadian
+  lifestyle section, and a custom sleep questionnaire — asking only the most
+  informative items (~40–60% fewer questions). Full versions remain available.
+  All clearly labelled as self-report, non-diagnostic tools.
 - **Low-friction daily tracking** — one-tap quick actions, food-photo recognition,
   voice logging (speech → structured entries), and a conversational daily check-in.
 - **24-hour Feedogram** — a real timeline of sleep, meals, water, exercise,

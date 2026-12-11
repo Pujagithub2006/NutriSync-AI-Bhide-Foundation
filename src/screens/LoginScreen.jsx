@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { storage } from "../utils/storage";
 import { auth } from "../firebase";
+import { APP_VERSION, APP_RELEASE } from "../version";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -280,6 +281,9 @@ export default function LoginScreen({ onLogin }) {
         }}
       >
         {firebaseReady ? "Secured by Firebase Authentication" : "Local demo mode"}
+        <div style={{ marginTop: 6, color: "var(--text-faint)" }}>
+          v{APP_VERSION} · {APP_RELEASE}
+        </div>
       </div>
     </div>
   );
