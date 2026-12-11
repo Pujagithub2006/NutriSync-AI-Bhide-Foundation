@@ -54,6 +54,7 @@ export default function AssessmentsScreen({ uid }) {
   const [inProgress, setInProgress] = useState({});
   const [docs, setDocs] = useState({});
   const [modes, setModes] = useState({}); // 'adaptive' | 'full' per assessment
+  const [viewing, setViewing] = useState(null); // { key, result } for completed results
 
   useEffect(() => {
     let live = true;
@@ -81,7 +82,23 @@ export default function AssessmentsScreen({ uid }) {
   }, [uid]);
 
   function modeFor(key) {
-    return modes[key] || inProgress[key]?.mode || "adaptive";
+    return modes[key] || inProgress[key]?.mode || docs[key]?.mode || "adaptive";
+  }
+
+  // Completed result view (view / retake entry point).
+  if (viewing) {
+    return (
+      <AssessmentResult
+        kind={viewing.key}
+        result={viewing.result}
+        onDone={() => setViewing(null)}
+        onRetake={() => {
+          const key = viewing.key;
+          setViewing(null);
+          setActive(key);
+        }}
+      />
+    );
   }
 
   if (active) {
@@ -145,7 +162,7 @@ export default function AssessmentsScreen({ uid }) {
                   <button
                     className="btn-ghost"
                     style={{ padding: "8px 14px", fontSize: 12, whiteSpace: "nowrap", flexShrink: 0 }}
-                    onClick={() => setActive(a.key)}
+                    onClick={() => setViewing({ key: a.key, result: results[a.key] })}
                   >
                     View / retake
                   </button>
