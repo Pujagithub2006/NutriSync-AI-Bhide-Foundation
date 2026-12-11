@@ -236,22 +236,38 @@ export default function DashboardScreen({ uid, refreshToken = 0, user, onNavigat
         </div>
       )}
 
-      {/* Assessment nudge */}
-      {(!profile?.circadianAssessmentDone || !profile?.sleepAssessmentDone) && (
-        <div style={{ padding: "16px 20px 0" }}>
-          <div className="card" style={{ background: "linear-gradient(135deg, rgba(29,78,216,0.06), rgba(13,148,136,0.06))", borderColor: "rgba(37,99,235,0.25)" }}>
-            <div style={{ fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 14, color: "var(--primary-dark)", marginBottom: 4 }}>
-              Complete your baseline assessments
+      {/* Assessment entry — nudge until all three are done, then view/retake */}
+      {(() => {
+        const allDone =
+          profile?.circadianAssessmentDone &&
+          profile?.sleepAssessmentDone &&
+          profile?.prakritiAssessmentDone;
+        return (
+          <div style={{ padding: "16px 20px 0" }}>
+            <div className="card" style={{ background: "linear-gradient(135deg, rgba(29,78,216,0.06), rgba(13,148,136,0.06))", borderColor: "rgba(37,99,235,0.25)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontFamily: "var(--font-head)", fontWeight: 700, fontSize: 14, color: "var(--primary-dark)", marginBottom: 4 }}>
+                    {allDone ? "Assessments complete" : "Complete your baseline assessments"}
+                  </div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                    {allDone
+                      ? "View your results or retake any assessment anytime."
+                      : "A one-time circadian + sleep + prakriti questionnaire personalises your rhythm insights."}
+                  </div>
+                </div>
+                <button
+                  className={allDone ? "btn-outline" : "btn-primary"}
+                  style={{ padding: "10px 16px", fontSize: 13, width: "auto", flexShrink: 0 }}
+                  onClick={() => onNavigate("assessments")}
+                >
+                  {allDone ? "View / retake" : "Start assessments"} <ChevronRight size={14} style={{ display: "inline", verticalAlign: -2 }} />
+                </button>
+              </div>
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>
-              A one-time circadian + sleep questionnaire personalises your rhythm insights.
-            </div>
-            <button className="btn-primary" style={{ padding: "10px 16px", fontSize: 13 }} onClick={() => onNavigate("assessments")}>
-              Start assessments <ChevronRight size={14} style={{ display: "inline", verticalAlign: -2 }} />
-            </button>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {formType && (
         <EventForm
