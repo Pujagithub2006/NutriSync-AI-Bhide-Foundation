@@ -1,5 +1,5 @@
 // ─── App.jsx ─────────────────────────────────────────────────
-// Circadian Health & Lifestyle Intelligence Platform
+// NutriSync — Health & Lifestyle Intelligence Platform
 import { useState, useEffect } from "react";
 import "./index.css";
 
@@ -28,7 +28,7 @@ import CheckInScreen from "./screens/CheckInScreen";
 import AIScreen from "./screens/AIScreen";
 import NutritionScreen from "./screens/NutritionScreen";
 
-function Splash({ label = "Circadian Health" }) {
+function Splash({ label = "NutriSync" }) {
   return (
     <div className="app" style={{ alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center" }}>

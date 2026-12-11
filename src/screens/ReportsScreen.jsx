@@ -80,7 +80,7 @@ export default function ReportsScreen({ uid, refreshToken = 0 }) {
       .muted{color:#64748b;font-size:12px}
       @media print{body{margin:0}}
     </style></head><body>
-      <h1>Circadian Health Report — ${report.title}</h1>
+      <h1>NutriSync Report — ${report.title}</h1>
       <div class="muted">Generated ${new Date().toLocaleString()} · Self-reported & logged data, not medical advice.</div>
       ${report.sections.map((s) => `<h2>${s.heading}</h2><div>${s.body}</div>`).join("")}
       <h2>Daily detail</h2>

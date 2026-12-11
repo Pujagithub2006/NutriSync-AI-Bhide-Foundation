@@ -35,7 +35,7 @@ export const TAB_TITLES = {
 export default function AppShell({ tab, onNavigate, children, user }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const activeKey = TAB_ALIAS[tab] || tab;
-  const title = TAB_TITLES[tab] || "Circadian Health";
+  const title = TAB_TITLES[tab] || "NutriSync";
   const moreActive = MORE_KEYS.includes(activeKey);
 
   const navBtn = (item, compact = false) => {
@@ -61,7 +61,7 @@ export default function AppShell({ tab, onNavigate, children, user }) {
       <header className="topnav">
         <button className="topnav-brand" onClick={() => onNavigate("home")}>
           <span className="topnav-mark"><Moon size={17} strokeWidth={2.4} /></span>
-          <span className="topnav-name">Circadian<span>Health</span></span>
+          <span className="topnav-name">Nutri<span>Sync</span></span>
         </button>
 
         <nav className="topnav-links">

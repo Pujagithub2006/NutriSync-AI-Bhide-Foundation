@@ -83,7 +83,7 @@ export default function SettingsScreen({ uid, onLogout, onNavigate }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `circadian-health-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nutrisync-export-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setBusy(false);
@@ -186,7 +186,7 @@ export default function SettingsScreen({ uid, onLogout, onNavigate }) {
       ) : null}
 
       <div style={{ padding: "20px", fontSize: 11, color: "var(--text-faint)", lineHeight: 1.6 }}>
-        Circadian Health & Lifestyle Intelligence Platform · data stored in Firebase Firestore under
+        NutriSync — Health & Lifestyle Intelligence Platform · data stored in Firebase Firestore under
         your account · all calculations are transparent and reproducible · not a medical device.
         <div style={{ marginTop: 6 }}>v{APP_VERSION} · {APP_RELEASE}</div>
       </div>

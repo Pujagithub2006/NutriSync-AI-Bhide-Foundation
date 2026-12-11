@@ -1,6 +1,6 @@
 <div align="center">
 
-# Circadian Health & Lifestyle Intelligence Platform
+# NutriSync — Health & Lifestyle Intelligence Platform
 
 **How well is your daily life aligned with your biological clock — and what small changes could help?**
 
