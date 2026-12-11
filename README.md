@@ -8,6 +8,8 @@ Combines **what** you do, **when** you do it, and **how those patterns change ov
 with timestamped longitudinal tracking, transparent circadian analytics, and a
 research-grade dataset pipeline. Built on top of the NutriSync nutrition engine.
 
+**Live beta:** https://bhide-foundation-nutrisync.onrender.com/
+
 </div>
 
 ---
@@ -103,6 +105,7 @@ See `dataset/README.md`, `dataset/data_dictionary.md`,
 ## Deployment
 
 - `render.yaml` is included for Render (build `npm run build`, start `npm start`).
+- Live deployment: https://bhide-foundation-nutrisync.onrender.com/
 - Set env vars in the host dashboard; `REACT_APP_*` vars are baked at build time.
 
 ## Project structure
