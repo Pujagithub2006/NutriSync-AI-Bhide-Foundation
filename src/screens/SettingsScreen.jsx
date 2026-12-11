@@ -27,7 +27,10 @@ export default function SettingsScreen({ uid, onLogout, onNavigate }) {
         uid && db ? getDoc(doc(db, "users", uid, "data", "profile")).then((s) => (s.exists() ? s.data() : {})).catch(() => ({})) : Promise.resolve({}),
       ]);
       if (!live) return;
-      setTargets({ waterTargetMl: wt, sleepTargetHours: st });
+      setTargets({
+        waterTargetMl: prof?.waterTargetMl ?? wt,
+        sleepTargetHours: prof?.sleepTargetHours ?? st,
+      });
       setConsent(cs);
       setRole(prof?.role || "user");
     })();
@@ -39,6 +42,10 @@ export default function SettingsScreen({ uid, onLogout, onNavigate }) {
     setTargets(next);
     await settingsStore.set(uid, "waterTargetMl", next.waterTargetMl);
     await settingsStore.set(uid, "sleepTargetHours", next.sleepTargetHours);
+    await storage.patchProfile(uid, {
+      waterTargetMl: next.waterTargetMl,
+      sleepTargetHours: next.sleepTargetHours,
+    });
     flash("Targets saved");
   }
 

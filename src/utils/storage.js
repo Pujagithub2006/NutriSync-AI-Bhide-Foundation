@@ -3,6 +3,13 @@
 
 import { db } from "../firebase";
 import {
+  enqueuePending,
+  readPending,
+  removePending,
+  dropPendingWhere,
+  flushSimplePending,
+} from "../services/pendingSync";
+import {
   doc,
   getDoc,
   setDoc,
@@ -33,6 +40,42 @@ function cacheSet(key, val) {
   } catch {}
 }
 
+async function flushPendingMeals(uid, limit = 50) {
+  if (!uid || !db) return 0;
+  const items = readPending(uid, "meals").slice(0, limit);
+  if (!items.length) return 0;
+
+  let flushed = 0;
+  for (const item of items) {
+    try {
+      if (item.op === "delete") {
+        await deleteDoc(
+          doc(db, "users", uid, "diary", item.dateKey, "meals", item.id),
+        );
+        removePending(uid, "meals", item.pendingId);
+        flushed += 1;
+        continue;
+      }
+
+      const ref = collection(db, "users", uid, "diary", item.dateKey, "meals");
+      const docRef = await addDoc(ref, item.payload);
+      const cacheKeyName = `ns_diary_${item.dateKey}`;
+      const current = cacheGet(cacheKeyName) || [];
+      const uploaded = { ...item.payload, id: docRef.id };
+      const idx = current.findIndex((m) => m.id === item.localId);
+      if (idx >= 0) current[idx] = uploaded;
+      else current.push(uploaded);
+      current.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      cacheSet(cacheKeyName, current);
+      removePending(uid, "meals", item.pendingId);
+      flushed += 1;
+    } catch (e) {
+      break;
+    }
+  }
+  return flushed;
+}
+
 export const storage = {
   // ── Profile ────────────────────────────────────────────────
   getProfile: () => cacheGet("ns_profile"),
@@ -44,13 +87,40 @@ export const storage = {
         await setDoc(doc(db, "users", uid, "data", "profile"), profile);
       } catch (e) {
         console.warn("Firestore profile save failed, using local cache:", e);
+        enqueuePending(uid, "profile", {
+          path: ["data", "profile"],
+          payload: profile,
+          merge: true,
+        });
       }
     }
     return true;
   },
 
+  patchProfile: async (uid, patch) => {
+    const current = cacheGet("ns_profile") || {};
+    const merged = { ...current, ...patch };
+    cacheSet("ns_profile", merged);
+    if (uid && db) {
+      try {
+        await setDoc(doc(db, "users", uid, "data", "profile"), patch, {
+          merge: true,
+        });
+      } catch (e) {
+        console.warn("Firestore profile patch failed, using local cache:", e);
+        enqueuePending(uid, "profile", {
+          path: ["data", "profile"],
+          payload: patch,
+          merge: true,
+        });
+      }
+    }
+    return merged;
+  },
+
   loadProfile: async (uid) => {
     if (!uid || !db) return cacheGet("ns_profile");
+    await flushSimplePending(uid, "profile");
     try {
       const snap = await getDoc(doc(db, "users", uid, "data", "profile"));
       if (snap.exists()) {
@@ -73,12 +143,25 @@ export const storage = {
     const key = dateKey || todayKey();
     if (!uid || !db) return cacheGet(`ns_diary_${key}`) || [];
 
+    await flushPendingMeals(uid);
+    const prevCache = cacheGet(`ns_diary_${key}`) || [];
     try {
       const ref = collection(db, "users", uid, "diary", key, "meals");
       const snap = await getDocs(query(ref, orderBy("timestamp", "asc")));
       const meals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      cacheSet(`ns_diary_${key}`, meals);
-      return meals;
+      const pendingLocalIds = new Set(
+        readPending(uid, "meals")
+          .filter((i) => i.dateKey === key)
+          .map((i) => i.localId),
+      );
+      const unsynced = prevCache.filter((m) => pendingLocalIds.has(m.id));
+      const merged = [...meals];
+      for (const m of unsynced) {
+        if (!merged.some((x) => x.id === m.id)) merged.push(m);
+      }
+      merged.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      cacheSet(`ns_diary_${key}`, merged);
+      return merged;
     } catch (e) {
       console.warn("Firestore diary load failed:", e);
       return cacheGet(`ns_diary_${key}`) || [];
@@ -92,19 +175,26 @@ export const storage = {
       minute: "2-digit",
     });
     const entry = { ...meal, time, timestamp: Date.now() };
+    const docPayload = { ...entry };
 
-    let docRef = null;
+    let pendingLocalId = null;
     if (uid && db) {
       try {
         const ref = collection(db, "users", uid, "diary", key, "meals");
-        docRef = await addDoc(ref, entry);
+        const docRef = await addDoc(ref, docPayload);
         entry.id = docRef.id;
       } catch (e) {
         console.warn("Firestore add failed, using local only:", e);
+        pendingLocalId = Date.now().toString();
+        enqueuePending(uid, "meals", {
+          dateKey: key,
+          localId: pendingLocalId,
+          payload: docPayload,
+        });
       }
     }
 
-    if (!entry.id) entry.id = Date.now().toString();
+    if (!entry.id) entry.id = pendingLocalId || Date.now().toString();
 
     const current = cacheGet(`ns_diary_${key}`) || [];
     cacheSet(`ns_diary_${key}`, [...current, entry]);
@@ -113,13 +203,28 @@ export const storage = {
 
   removeMeal: async (uid, mealId) => {
     const key = todayKey();
-    if (uid && db) {
+    const isPendingLocal = uid
+      ? readPending(uid, "meals").some((i) => i.localId === mealId)
+      : false;
+    const looksLocal = /^\d+$/.test(String(mealId));
+
+    if (uid) {
+      dropPendingWhere(uid, "meals", (i) => i.localId === mealId);
+    }
+
+    if (uid && db && !isPendingLocal && !looksLocal) {
       try {
         await deleteDoc(doc(db, "users", uid, "diary", key, "meals", mealId));
       } catch (e) {
         console.warn("Firestore delete failed:", e);
+        enqueuePending(uid, "meals", {
+          op: "delete",
+          dateKey: key,
+          id: mealId,
+        });
       }
     }
+
     const current = (cacheGet(`ns_diary_${key}`) || []).filter(
       (m) => m.id !== mealId,
     );
@@ -144,7 +249,8 @@ export const storage = {
           key.startsWith("ns_events_") ||
           key.startsWith("ns_goals_") ||
           key.startsWith("ns_assessment_") ||
-          key.startsWith("ns_setting_"),
+          key.startsWith("ns_setting_") ||
+          key.startsWith("ns_pending_"),
       )
       .forEach((key) => localStorage.removeItem(key));
   },

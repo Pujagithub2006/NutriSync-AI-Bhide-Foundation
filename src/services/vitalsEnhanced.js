@@ -34,6 +34,7 @@ export function useVitalsEnhanced() {
     steps:   getBaseSteps(),
     calories: 1800,
     sleep:    7.5,
+    simulated: true,
   });
 
   const [loading, setLoading] = useState(true);
@@ -57,6 +58,7 @@ export function useVitalsEnhanced() {
             steps: Math.max(0, data.steps || getBaseSteps()),
             calories: Math.max(0, data.active_calories || 1800),
             sleep: Math.min(24, Math.max(0, parseFloat((data.sleep_hours || 7.5).toFixed(1)))),
+            simulated: true,
           });
           setError(null);
         } else {

@@ -471,6 +471,7 @@ export default function AIScreen({ vitals: rawVitals }) {
         <div className="pill selected">❤️ {Math.round(vitals.hr)} BPM</div>
         <div className="pill selected">🫁 SpO₂ {vitals.spo2.toFixed(1)}%</div>
         <div className="pill">🧠 {vitals.stress} stress</div>
+        {vitals.simulated && <div className="pill">🧪 simulated vitals</div>}
       </div>
 
       <div style={{ margin: "14px 24px 0", display: "flex", gap: 8 }}>

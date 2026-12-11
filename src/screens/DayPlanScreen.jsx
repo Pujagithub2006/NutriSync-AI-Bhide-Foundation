@@ -227,7 +227,7 @@ Return ONLY valid JSON, no markdown:
 
       {/* Vitals strip */}
       <div style={{ margin:'14px 24px 0', padding:'12px 14px', background:'var(--surface)', borderRadius:16, border:'1px solid var(--card-border)' }}>
-        <div style={{ fontSize:9, fontFamily:'var(--font-head)', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8 }}>Planning based on your vitals</div>
+        <div style={{ fontSize:9, fontFamily:'var(--font-head)', fontWeight:700, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8 }}>Planning based on {vitals?.simulated ? 'simulated vitals' : 'your vitals'}</div>
         <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
           {[
             { label:`❤️ ${Math.round(vitals.hr)} BPM`, hi:true },

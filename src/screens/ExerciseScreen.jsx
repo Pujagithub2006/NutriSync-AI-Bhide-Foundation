@@ -336,7 +336,7 @@ Return ONLY valid JSON array of exercises:`;
             fontWeight: 300,
           }}
         >
-          Based on your live vitals + today's nutrition
+          Based on {vitals?.simulated ? "simulated vitals" : "your live vitals"} + today's nutrition
         </div>
       </div>
 
@@ -386,6 +386,11 @@ Return ONLY valid JSON array of exercises:`;
             </div>
           ))}
         </div>
+        {vitals?.simulated && (
+          <div style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 8 }}>
+            Simulated values — connect a wearable for real measurements.
+          </div>
+        )}
       </div>
 
       {/* Smart suggestion banner */}

@@ -7,6 +7,7 @@ import { auth } from "./firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { storage } from "./utils/storage";
 import { useVitalsEnhanced } from "./services/vitalsEnhanced";
+import { totalPending } from "./services/pendingSync";
 
 import AppShell from "./components/AppShell";
 import VoiceLogModal from "./components/VoiceLogModal";
@@ -45,6 +46,7 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [modal, setModal] = useState(null); // 'voice' | 'photo' | null
   const [refreshToken, setRefreshToken] = useState(0);
+  const [pendingCount, setPendingCount] = useState(0);
   const { vitals, loading, error } = useVitalsEnhanced();
 
   const uid = user?.uid;
@@ -76,6 +78,17 @@ export default function App() {
     });
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!uid) {
+      setPendingCount(0);
+      return undefined;
+    }
+    const update = () => setPendingCount(totalPending(uid));
+    update();
+    const t = setInterval(update, 5000);
+    return () => clearInterval(t);
+  }, [uid]);
 
   function handleLogin(u, needsOnboarding) {
     setUser(u);
@@ -140,6 +153,11 @@ export default function App() {
   return (
     <>
       <AppShell tab={tab} onNavigate={setTab} user={user}>
+        {pendingCount > 0 && (
+          <div style={{ padding: "8px 16px", background: "rgba(255,179,71,0.08)", borderBottom: "1px solid rgba(255,179,71,0.25)", fontSize: 12, color: "var(--orange)", fontWeight: 600 }}>
+            Some changes are saved on this device and will sync when you're back online.
+          </div>
+        )}
         {error && (
           <div style={{ padding: "8px 16px", background: "rgba(220,38,38,0.07)", borderBottom: "1px solid rgba(220,38,38,0.2)", fontSize: 12, color: "var(--red)", fontWeight: 600 }}>
             {error}
