@@ -29,7 +29,8 @@ export default function MealPhotoModal({ uid, onClose, onSaved }) {
   const [file, setFile] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const inputRef = useRef(null);
+  const cameraRef = useRef(null);
+  const uploadRef = useRef(null);
 
   function pickFile(f) {
     if (!f) return;
@@ -71,7 +72,8 @@ export default function MealPhotoModal({ uid, onClose, onSaved }) {
           <button className="btn-ghost" style={{ padding: "6px 10px" }} onClick={onClose}><X size={16} /></button>
         </div>
 
-        <input ref={inputRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={(e) => pickFile(e.target.files?.[0])} />
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={uploadRef} type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ""; }} />
 
         {phase === "pick" && (
           <div style={{ textAlign: "center", padding: "16px 0" }}>
@@ -82,10 +84,10 @@ export default function MealPhotoModal({ uid, onClose, onSaved }) {
               Portion estimates are approximate.
             </div>
             <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-              <button className="btn-primary" style={{ width: "auto", padding: "12px 22px" }} onClick={() => inputRef.current?.click()}>
+              <button className="btn-primary" style={{ width: "auto", padding: "12px 22px" }} onClick={() => cameraRef.current?.click()}>
                 <Camera size={15} style={{ display: "inline", verticalAlign: -2 }} /> Take photo
               </button>
-              <button className="btn-outline" style={{ width: "auto", padding: "12px 22px" }} onClick={() => inputRef.current?.click()}>
+              <button className="btn-outline" style={{ width: "auto", padding: "12px 22px" }} onClick={() => uploadRef.current?.click()}>
                 <Upload size={15} style={{ display: "inline", verticalAlign: -2 }} /> Upload
               </button>
             </div>

@@ -54,6 +54,7 @@ export default function ScanScreen({ vitals, onNavigate }) {
   const [aiResponse, setAiResponse] = useState(null);
   const [loadingAI, setLoadingAI] = useState(false);
   const fileInputRef = useRef(null);
+  const uploadInputRef = useRef(null);
 
   const profile = storage.getProfile();
 
@@ -314,15 +315,32 @@ export default function ScanScreen({ vitals, onNavigate }) {
             onChange={handleImageSelect}
             style={{ display: "none" }}
           />
+          <input
+            type="file"
+            accept="image/*"
+            ref={uploadInputRef}
+            onChange={handleImageSelect}
+            style={{ display: "none" }}
+          />
 
           <button
             className="btn-primary"
             onClick={() => fileInputRef.current?.click()}
             disabled={scanning}
-            style={{ marginBottom: 12 }}
+            style={{ marginBottom: 8 }}
           >
             {scanning ? "📡 Scanning..." : "📸 Scan Food"}
           </button>
+          <div>
+            <button
+              className="btn-ghost"
+              onClick={() => uploadInputRef.current?.click()}
+              disabled={scanning}
+              style={{ fontSize: 12 }}
+            >
+              or upload a photo instead
+            </button>
+          </div>
 
           {selectedImage && !scanning && (
             <div style={{ marginTop: 16 }}>
